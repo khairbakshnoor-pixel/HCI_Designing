@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f4f7fb">
+    <title>Student Registration Form</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <main class="page-shell">
+        <section class="registration-card" aria-labelledby="pageTitle">
+            <header class="page-header">
+                <p class="eyebrow">HCI Lab · Week 4</p>
+                <h1 id="pageTitle">Student Registration</h1>
+            </header>
+
+            <form id="registrationForm" class="registration-form">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="fullName">Full name</label>
+                        <input id="fullName" name="fullName" type="text" autocomplete="name"
+                               placeholder="Enter your full name">
+                    </div>
+
+                    <div class="field">
+                        <label for="studentId">Student ID</label>
+                        <input id="studentId" name="studentId" type="text" inputmode="numeric"
+                               autocomplete="off" placeholder="Enter your numeric student ID">
+                    </div>
+
+                    <div class="field">
+                        <label for="program">Program</label>
+                        <select id="program" name="program">
+                            <option value="">Select a program</option>
+                            <option value="CS">Computer Science (CS)</option>
+                            <option value="SE">Software Engineering (SE)</option>
+                            <option value="IT">Information Technology (IT)</option>
+                            <option value="AI">Artificial Intelligence (AI)</option>
+                        </select>
+                    </div>
+
+                    <fieldset class="field choice-field semester-field">
+                        <legend>Semester</legend>
+                        <div class="choice-grid semester-options">
+                            <label class="choice"><input type="radio" name="semester" value="1"><span>1</span></label>
+                            <label class="choice"><input type="radio" name="semester" value="2"><span>2</span></label>
+                            <label class="choice"><input type="radio" name="semester" value="3"><span>3</span></label>
+                            <label class="choice"><input type="radio" name="semester" value="4"><span>4</span></label>
+                            <label class="choice"><input type="radio" name="semester" value="5"><span>5</span></label>
+                            <label class="choice"><input type="radio" name="semester" value="6"><span>6</span></label>
+                            <label class="choice"><input type="radio" name="semester" value="7"><span>7</span></label>
+                            <label class="choice"><input type="radio" name="semester" value="8"><span>8</span></label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="field choice-field courses-field">
+                        <legend>Courses enrolled <span class="field-hint">(select at least one)</span></legend>
+                        <div class="choice-grid course-options">
+                            <label class="choice"><input type="checkbox" name="courses" value="Programming Fundamentals"><span>Programming Fundamentals</span></label>
+                            <label class="choice"><input type="checkbox" name="courses" value="Data Structures"><span>Data Structures</span></label>
+                            <label class="choice"><input type="checkbox" name="courses" value="Web Development"><span>Web Development</span></label>
+                            <label class="choice"><input type="checkbox" name="courses" value="Database Systems"><span>Database Systems</span></label>
+                            <label class="choice"><input type="checkbox" name="courses" value="Computer Networks"><span>Computer Networks</span></label>
+                        </div>
+                    </fieldset>
+                </div>
+
+                <div class="form-actions">
+                    <button class="button button-secondary" type="reset">Clear form</button>
+                    <button class="button button-primary" type="submit">Submit registration</button>
+                </div>
+            </form>
+
+            <section id="output" class="submission-result" aria-labelledby="resultTitle" hidden>
+                <h2 id="resultTitle">Registration submitted</h2>
+                <p id="result"></p>
+            </section>
+
+            <footer id="statusBar" class="status-bar" role="status" aria-live="polite">
+                Status: Ready to register.
+            </footer>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d18">
+  <title>HCI Lab 07 — Lighting Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #090d18;
+      color: #eef2ff;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --muted: #9aa6c0;
+      --panel: rgba(15, 21, 37, 0.94);
+      --line: rgba(164, 180, 218, 0.14);
+      --accent: #9c8cff;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; overflow: hidden; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .app {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 70% 20%, rgba(52, 62, 117, 0.24), transparent 42%),
+        #090d18;
+    }
+
+    .sidebar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 26px 22px 22px;
+      border-right: 1px solid var(--line);
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid rgba(177, 164, 255, 0.38);
+      border-radius: 13px;
+      background: linear-gradient(145deg, rgba(151, 129, 255, 0.24), rgba(61, 93, 185, 0.12));
+      color: #c9c0ff;
+      font-size: 19px;
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      color: #a99bff;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 0; font-size: 17px; letter-spacing: -0.035em; }
+    .intro { margin: -10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+    .control-card {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .card-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    h2 { margin: 0; font-size: 12px; font-weight: 700; }
+    .value {
+      color: #c6bcff;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    .control-copy { margin: 0 0 12px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .range-row { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .range-label { color: #8290ad; font-size: 10px; }
+
+    .button-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .button {
+      min-height: 34px;
+      padding: 0 10px;
+      border: 1px solid rgba(164, 180, 218, 0.18);
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.045);
+      color: #d7def1;
+      font-size: 10px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+    }
+
+    .button:hover { border-color: rgba(177, 164, 255, 0.55); background: rgba(156, 140, 255, 0.13); }
+    .button:active { transform: translateY(1px); }
+    .button.primary { border-color: rgba(156, 140, 255, 0.38); background: rgba(156, 140, 255, 0.15); }
+    .button:focus-visible, input:focus-visible { outline: 2px solid #b8adff; outline-offset: 3px; }
+
+    .light-list { display: grid; gap: 9px; }
+    .light-item { display: flex; align-items: center; gap: 9px; color: #c8d0e4; font-size: 11px; }
+    .light-dot { width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%; box-shadow: 0 0 12px currentColor; }
+    .light-dot.red { color: #ff637c; background: currentColor; }
+    .light-dot.blue { color: #6f9bff; background: currentColor; }
+    .light-dot.white { color: #fff0c4; background: currentColor; }
+    .light-position { margin-left: auto; color: #8692ad; font-variant-numeric: tabular-nums; }
+
+    .material-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .material-list li { display: flex; align-items: center; gap: 8px; color: #c8d0e4; font-size: 10px; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; }
+    .swatch.green { background: #45c982; }
+    .swatch.violet { background: #a18bff; }
+    .swatch.blue { background: #4a93f5; }
+    .mini-note { margin: 11px 0 0; color: #8692ad; font-size: 10px; line-height: 1.5; }
+
+    .footer-note {
+      margin-top: auto;
+      padding-top: 13px;
+      border-top: 1px solid var(--line);
+      color: #74809b;
+      font-size: 10px;
+      line-height: 1.55;
+    }
+
+    .stage { position: relative; min-width: 0; height: 100vh; overflow: hidden; }
+    #viewport { position: absolute; inset: 0; }
+    #viewport canvas { display: block; width: 100%; height: 100%; }
+
+    .stage-top {
+      position: absolute;
+      z-index: 1;
+      top: 24px;
+      right: 26px;
+      left: 26px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .scene-title {
+      padding: 12px 15px;
+      border: 1px solid rgba(164, 180, 218, 0.15);
+      border-radius: 12px;
+      background: rgba(9, 13, 24, 0.62);
+      backdrop-filter: blur(12px);
+    }
+
+    .scene-title h2 { margin-bottom: 4px; font-size: 13px; }
+    .scene-title p { margin: 0; color: var(--muted); font-size: 10px; }
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 11px;
+      border: 1px solid rgba(115, 218, 165, 0.22);
+      border-radius: 999px;
+      background: rgba(15, 33, 30, 0.7);
+      color: #a9e7c1;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #68dc9a; box-shadow: 0 0 10px #68dc9a; }
+
+    .stage-bottom {
+      position: absolute;
+      right: 26px;
+      bottom: 22px;
+      left: 26px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      pointer-events: none;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 9px;
+      border: 1px solid rgba(164, 180, 218, 0.13);
+      border-radius: 11px;
+      background: rgba(9, 13, 24, 0.66);
+      backdrop-filter: blur(12px);
+    }
+
+    .legend span {
+      padding: 5px 8px;
+      border: 1px solid rgba(164, 180, 218, 0.12);
+      border-radius: 7px;
+      color: #bac4da;
+      font-size: 9px;
+    }
+
+    .hint { margin: 0; color: #a2aec6; font-size: 10px; text-align: right; text-shadow: 0 1px 5px #090d18; }
+
+    @media (max-width: 760px) {
+      body { overflow: auto; }
+      .app { grid-template-columns: 1fr; }
+      .sidebar { height: auto; max-height: none; overflow: visible; border-right: 0; border-bottom: 1px solid var(--line); }
+      .footer-note { margin-top: 0; }
+      .stage { height: 68vh; min-height: 420px; }
+      .stage-top { top: 14px; right: 14px; left: 14px; }
+      .stage-bottom { right: 14px; bottom: 14px; left: 14px; align-items: flex-start; flex-direction: column; }
+      .hint { text-align: left; }
+    }
+
+    @media (max-width: 400px) {
+      .sidebar { padding: 20px 15px; }
+      .stage { min-height: 360px; }
+      .live-badge { font-size: 0; }
+      .live-dot { width: 8px; height: 8px; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main class="app">
+    <aside class="sidebar" aria-label="Lighting and scene controls">
+      <header class="brand">
+        <div class="brand-mark" aria-hidden="true">✦</div>
+        <div>
+          <p class="eyebrow">Human Computer Interaction</p>
+          <h1>Lab 07 · Lighting Studio</h1>
+        </div>
+      </header>
+
+      <p class="intro">Explore how ambient, diffuse and specular light change a 3D scene. Drag to orbit; use the controls to compare lighting and materials.</p>
+
+      <section class="control-card" aria-labelledby="ambient-title">
+        <div class="card-heading">
+          <h2 id="ambient-title">Ambient illumination</h2>
+          <output class="value" id="ambient-value" for="ambient">0.45</output>
+        </div>
+        <p class="control-copy">Adjust the overall base light received by every object.</p>
+        <div class="range-row">
+          <span class="range-label">Low</span>
+          <input id="ambient" type="range" min="0.1" max="1" step="0.05" value="0.45" aria-label="Ambient light intensity">
+          <span class="range-label">High</span>
+        </div>
+        <div class="button-row" style="margin-top: 12px">
+          <button class="button" type="button" data-ambient="0.15">Low</button>
+          <button class="button" type="button" data-ambient="0.45">Medium</button>
+          <button class="button" type="button" data-ambient="0.9">High</button>
+        </div>
+      </section>
+
+      <section class="control-card" aria-labelledby="lights-title">
+        <div class="card-heading">
+          <h2 id="lights-title">Diffuse · colored lights</h2>
+          <span class="value" id="light-position">Positions A</span>
+        </div>
+        <p class="control-copy">Colored point lights create directional color and highlight changes.</p>
+        <div class="light-list" aria-label="Lights in the scene">
+          <div class="light-item"><span class="light-dot white"></span>Directional key light <span class="light-position">white</span></div>
+          <div class="light-item"><span class="light-dot red"></span>Red point light <span class="light-position">red</span></div>
+          <div class="light-item"><span class="light-dot blue"></span>Blue point light <span class="light-position">blue</span></div>
+        </div>
+        <div class="button-row" style="margin-top: 13px">
+          <button class="button primary" id="move-lights" type="button">Move colored lights</button>
+          <button class="button" id="reset-lights" type="button">Reset lights</button>
+        </div>
+      </section>
+
+      <section class="control-card" aria-labelledby="material-title">
+        <div class="card-heading">
+          <h2 id="material-title">Specular · shininess</h2>
+          <output class="value" id="shininess-value" for="shininess">110</output>
+        </div>
+        <p class="control-copy">A higher value makes the cube's specular highlight smaller and sharper.</p>
+        <div class="range-row">
+          <span class="range-label">5</span>
+          <input id="shininess" type="range" min="5" max="200" step="5" value="110" aria-label="Shiny cube material shininess">
+          <span class="range-label">200</span>
+        </div>
+        <ul class="material-list" style="margin-top: 14px">
+          <li><span class="swatch green"></span>Sphere · matte green · shininess 5</li>
+          <li><span class="swatch violet"></span>Cube · shiny violet · adjustable</li>
+          <li><span class="swatch blue"></span>Torus · blue · shininess 45</li>
+        </ul>
+        <div class="button-row" style="margin-top: 13px">
+          <button class="button" id="toggle-shading" type="button" aria-pressed="false">Show flat shading on torus</button>
+        </div>
+        <p class="mini-note" id="shading-note">Smooth shading is active. Flat shading shows a faceted surface; Gouraud shading is a theory concept in this Three.js demo.</p>
+      </section>
+
+      <section class="control-card" aria-labelledby="camera-title">
+        <div class="card-heading"><h2 id="camera-title">Camera views</h2></div>
+        <div class="button-row">
+          <button class="button" type="button" data-view="front">Front</button>
+          <button class="button" type="button" data-view="left">Left</button>
+          <button class="button" type="button" data-view="top">Top</button>
+          <button class="button" type="button" data-view="default">Reset view</button>
+        </div>
+      </section>
+
+      <footer class="footer-note">HCI Lab #07 · Basic Rendering Techniques and Applying Lighting Effects<br>Three.js real-time scene · Run with VS Code Live Server</footer>
+    </aside>
+
+    <section class="stage" aria-label="Interactive 3D lighting scene">
+      <div id="viewport"></div>
+      <div class="stage-top">
+        <div class="scene-title">
+          <h2>Material &amp; light comparison</h2>
+          <p>Sphere · cube · torus · shadow-receiving ground</p>
+        </div>
+        <div class="live-badge"><span class="live-dot"></span>Live render</div>
+      </div>
+      <div class="stage-bottom">
+        <div class="legend" aria-label="Lighting components">
+          <span>Ambient · base visibility</span>
+          <span>Diffuse · surface direction</span>
+          <span>Specular · shiny highlights</span>
+        </div>
+        <p class="hint">Drag to orbit · scroll to zoom · right-drag to pan</p>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./script.js"></script>
+</body>
+</html>
